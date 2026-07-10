@@ -1,62 +1,139 @@
-<<<<<<< HEAD
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TaskManager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Team Task & Workload Manager built with a **Laravel API backend** and a **React (MUI) frontend**. Admins can create tasks, assign them to employees, and monitor progress across the team; employees get a personal dashboard to track and update the status of tasks assigned to them.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Role-based access** (Admin / Employee) powered by `spatie/laravel-permission`
+- **Token authentication** via Laravel Sanctum
+- **Admin dashboard** — task/employee summary counters and per-employee progress breakdown
+- **Task management** — create, edit, delete, search, filter (status/priority/employee), and sort tasks
+- **Task assignment** — assign a task to one or more employees
+- **Employee portal** — employees see only their assigned tasks and can update task status
+- Clean, custom UI theme (green/gold palette) built on Material UI
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Backend**
+- PHP 8.3 / Laravel 13
+- Laravel Sanctum (API tokens)
+- spatie/laravel-permission (roles)
+- MySQL (via XAMPP) or SQLite
 
-## Learning Laravel
+**Frontend**
+- React 19 + Vite
+- Material UI (MUI) v6
+- React Router v7
+- Axios, Day.js
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Project Structure
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+TaskManager/
+├── app/                      # Laravel application code
+│   ├── Http/Controllers/Api/ # Auth, Task, User, Dashboard controllers
+│   └── Models/                # Task, User
+├── database/
+│   ├── migrations/
+│   └── seeders/                # RoleSeeder creates admin + sample employees
+├── routes/api.php             # All API endpoints
+├── taskmanager-frontend/      # Standalone React (Vite) app
+│   └── src/
+│       ├── pages/admin/       # Overview, Tasks, Employees
+│       ├── pages/employee/    # Employee dashboard
+│       ├── pages/auth/        # Login
+│       └── context/           # Auth & Snackbar context
+└── taskmanager.sql            # MySQL database dump (schema + seed data)
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Getting Started
 
-## Contributing
+### Prerequisites
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- PHP 8.3+ and Composer
+- Node.js 18+ and npm
+- MySQL (e.g. via XAMPP) or SQLite
 
-## Code of Conduct
+### 1. Backend setup (Laravel API)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+cd TaskManager
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+Configure your database in `.env`. If using XAMPP/MySQL, import the provided dump directly and point `.env` at it:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=taskmanager
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Then either import the SQL dump:
+
+```bash
+mysql -u root -p taskmanager < taskmanager.sql
+```
+
+...or run migrations + seeders instead of importing the dump:
+
+```bash
+php artisan migrate --seed
+```
+
+Start the API server:
+
+```bash
+php artisan serve
+```
+
+The API will be available at `http://localhost:8000/api`.
+
+### 2. Frontend setup (React)
+
+```bash
+cd taskmanager-frontend
+npm install
+npm run dev
+```
+
+The app will be available at `http://localhost:5173` (default Vite port). It talks to the API at `http://localhost:8000/api` (configured in `src/assets/api.js`).
+
+### Default seeded accounts
+
+| Role     | Email                     | Password |
+|----------|---------------------------|----------|
+| Admin    | admin@taskmanager.test    | password |
+| Employee | alice@taskmanager.test    | password |
+| Employee | ben@taskmanager.test      | password |
+| Employee | carla@taskmanager.test    | password |
+| Employee | dave@taskmanager.test     | password |
+
+## API Overview
+
+| Method | Endpoint                        | Description                        | Role      |
+|--------|----------------------------------|-------------------------------------|-----------|
+| POST   | `/api/auth/login`                | Log in, returns token               | Public    |
+| GET    | `/api/auth/me`                   | Get current user                    | Auth      |
+| POST   | `/api/auth/logout`               | Revoke current token                | Auth      |
+| GET    | `/api/users`                     | List employees                      | Admin     |
+| GET    | `/api/dashboard/summary`         | Task/employee counters              | Admin     |
+| GET    | `/api/dashboard/employee-progress` | Per-employee task breakdown       | Admin     |
+| GET    | `/api/tasks`                     | List/search/filter/sort all tasks   | Admin     |
+| POST   | `/api/tasks`                     | Create a task                       | Admin     |
+| GET    | `/api/tasks/{task}`              | Show a task                         | Admin     |
+| PUT    | `/api/tasks/{task}`              | Update a task                       | Admin     |
+| DELETE | `/api/tasks/{task}`              | Delete a task                       | Admin     |
+| GET    | `/api/my-tasks`                  | List tasks assigned to current user | Employee  |
+| PATCH  | `/api/tasks/{task}/status`       | Update status of an assigned task   | Employee  |
+
+All authenticated routes require a `Bearer` token from the login response.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-=======
-# TaskManager
->>>>>>> 45fda5a6aa99963269f1e3b9743c937645c9f76b
+This project is open-sourced software. The underlying framework (Laravel) is licensed under the [MIT license](https://opensource.org/licenses/MIT).
