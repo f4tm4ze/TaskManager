@@ -52,7 +52,7 @@ export default function TaskFormDialog({ open, onClose, onSubmit, employees, tas
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{
-        color: '#111',
+        color: '#000000',
         fontWeight: 700,
         display: 'flex',
         justifyContent: 'space-between',

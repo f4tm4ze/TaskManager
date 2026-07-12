@@ -232,7 +232,7 @@ export default function EmployeeDashboard() {
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} md={5}>
             <TextField
-              placeholder="Search tasks by title or description..."
+              placeholder="Search tasks by title"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               fullWidth
